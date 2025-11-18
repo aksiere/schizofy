@@ -18,9 +18,9 @@ export default {
 		switch (event.cron) {
 			case '27 0/1 * * *':
 				const [counterRes, lastUpdateIdRes, updatesRes] = await Promise.all([
-					redisFetch('get/counter'),
-					redisFetch('get/last_update_id'),
-					fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/getUpdates`)
+					redisFetch(env, 'get/counter'),
+					redisFetch(env, 'get/last_update_id'),
+					fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getUpdates`)
 				])
 				const { result: counterResult } = await counterRes.json()
 				let next = Number(counterResult) || 0
@@ -31,7 +31,7 @@ export default {
 				const me = filtered.at(-1)
 
 				if (me && Number(lastUpdateId) !== me.update_id) {
-					await redisFetch('set/last_update_id', 'POST', me.update_id.toString())
+					await redisFetch(env, 'set/last_update_id', 'POST', me.update_id.toString())
 					let counter2 = Number(me.channel_post.text) || 0
 					if (counter2 > next) next = counter2
 				}
@@ -40,7 +40,7 @@ export default {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/x-www-form-urlencoded',
-						'Authorization': 'Basic ' + toBase64(process.env.CLIENT_ID + ':' + process.env.CLIENT_SECRET)
+						'Authorization': 'Basic ' + toBase64(env.CLIENT_ID + ':' + env.CLIENT_SECRET)
 					},
 					body: new URLSearchParams({
 						'grant_type': 'client_credentials'
@@ -48,7 +48,7 @@ export default {
 				})
 				const { access_token } = await tokenRes.json()
 
-				const playlistRes = await fetch(`https://api.spotify.com/v1/playlists/${process.env.PLAYLIST_ID}`, {
+				const playlistRes = await fetch(`https://api.spotify.com/v1/playlists/${env.PLAYLIST_ID}`, {
 					headers: {
 						'Authorization': 'Bearer ' + access_token
 					}
@@ -56,7 +56,7 @@ export default {
 				const { tracks: { items } } = await playlistRes.json()
 
 				if (items[next]) {
-					await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
+					await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
 						method: 'POST',
 						headers: {
 							'Content-Type': 'application/json'
@@ -73,7 +73,7 @@ export default {
 						})
 					})
 
-					await redisFetch('set/counter', 'POST', (next + 1).toString())
+					await redisFetch(env, 'set/counter', 'POST', (next + 1).toString())
 				}
 
 				break
@@ -86,16 +86,16 @@ function toBase64(str) {
 	return btoa(unescape(encodeURIComponent(str)))
 }
 
-async function redisFetch(path, method = 'GET', body) {
+async function redisFetch(env, path, method = 'GET', body) {
 	const options = {
 		method,
 		headers: {
-			'Authorization': `Bearer ${process.env.REDIS_SECRET}`
+			'Authorization': `Bearer ${env.REDIS_SECRET}`
 		}
 	}
 	if (body !== undefined) {
 		options.headers['Content-Type'] = 'application/json'
 		options.body = body
 	}
-	return fetch(`${process.env.REDIS_URL}/${path}`, options)
+	return fetch(`${env.REDIS_URL}/${path}`, options)
 }
