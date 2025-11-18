@@ -22,6 +22,7 @@ export default {
 					redisFetch(env, 'get/last_update_id'),
 					fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getUpdates`)
 				])
+
 				const { result: counterResult } = await counterRes.json()
 				let next = Number(counterResult) || 0
 				const { result: lastUpdateId } = await lastUpdateIdRes.json()
@@ -78,7 +79,6 @@ export default {
 
 				break
 		}
-		console.log('cron processed')
 	},
 }
 
