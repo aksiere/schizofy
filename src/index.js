@@ -13,7 +13,7 @@ export default {
 		const url = new URL(request.url)
 		if (url.pathname === '/cron') {
 			const secret = url.searchParams.get('secret')
-			if (!secret || secret !== 'ZNYHqHmfkH467ZGxfLM8n1Lm') {
+			if (!secret || secret !== env.CRON_SECRET) {
 				return new Response('Forbidden', { status: 403 })
 			}
 			await handleCron(env)
