@@ -32,7 +32,6 @@ export default {
 	},
 }
 
-// Вынесенная логика cron для переиспользования
 async function handleCron(env) {
 	const [counterRes, lastUpdateIdRes, updatesRes] = await Promise.all([
 		redisFetch(env, 'get/counter'),
