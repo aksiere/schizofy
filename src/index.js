@@ -16,7 +16,7 @@ export default {
 
 	async scheduled(event, env, ctx) {
 		switch (event.cron) {
-			case '27 0/1 * * *':
+			case '27 */12 */1 * *':
 				const [counterRes, lastUpdateIdRes, updatesRes] = await Promise.all([
 					redisFetch(env, 'get/counter'),
 					redisFetch(env, 'get/last_update_id'),
