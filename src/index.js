@@ -14,11 +14,11 @@ export default {
 	},
 
 	async scheduled(event, env, ctx) {
-		switch (event.cron) {
-			case '27 */12 */1 * *':
+		// switch (event.cron) {
+			// case '27 */12 */1 * *':
 				await handleCron(env)
-				break
-		}
+				// break
+		// }
 	},
 }
 
